@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>送給妳的愛心</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f0f2f5;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+        /* 模擬視窗的樣式 */
+        .tip-window {
+            position: absolute;
+            width: 120px;
+            height: 60px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            opacity: 0;
+            transform: scale(0.5);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: none; /* 裝飾用，不影響點擊 */
+        }
+        .tip-window.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body>
+
+<div id="container"></div>
+
+<script>
+    const tips = [
+        "保持好心情", "我想妳了", "保持微笑", "天天都要元氣滿滿", "别熬夜",
+        "記得吃水果", "好好吃飯", "多喝水", "每天都要開心", "保持妳的純真",
+        "妳的微笑很特別", "要一直幸福喔", "想妳的每一天", "照顧好自己", "記得想我"
+    ];
+
+    const container = document.getElementById('container');
+    const numPoints = 60; // 視窗數量
+    const windowW = 120;
+    const windowH = 60;
+
+    function generateHeartPoints() {
+        const points = [];
+        const screenW = window.innerWidth;
+        const screenH = window.innerHeight;
+        const centerX = screenW / 2;
+        const centerY = screenH / 2;
+        const scale = Math.min(screenW / 40, screenH / 40);
+
+        for (let i = 0; i < numPoints; i++) {
+            let t = (i / numPoints) * 2 * Math.PI;
+            // 愛心數學公式
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            
+            points.push({
+                x: centerX + x * scale - (windowW / 2),
+                y: centerY + y * scale - (windowH / 2)
+            });
+        }
+        return points;
+    }
+
+    function createTip(x, y, index) {
+        const div = document.createElement('div');
+        div.className = 'tip-window';
+        
+        // 隨機粉嫩色系
+        const r = Math.floor(Math.random() * 55) + 200;
+        const g = Math.floor(Math.random() * 55) + 200;
+        const b = Math.floor(Math.random() * 55) + 200;
+        
+        div.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+        div.style.left = x + 'px';
+        div.style.top = y + 'px';
+        div.innerText = tips[Math.floor(Math.random() * tips.length)];
+        
+        container.appendChild(div);
+
+        // 依序顯示動畫
+        setTimeout(() => {
+            div.classList.add('show');
+        }, index * 150);
+    }
+
+    async function init() {
+        const points = generateHeartPoints();
+        
+        // 1. 依序生成並顯示
+        points.forEach((p, i) => {
+            createTip(p.x, p.y, i);
+        });
+
+        // 2. 停留 12 秒後全部消失 (如同原程式的 should_close)
+        setTimeout(() => {
+            const windows = document.querySelectorAll('.tip-window');
+            windows.forEach(win => {
+                win.style.opacity = '0';
+                win.style.transform = 'scale(0) rotate(20deg)';
+            });
+            
+            // 消失後顯示一個最終驚喜
+            setTimeout(() => {
+                alert("所有的叮嚀都藏在心裡囉！❤️ By Poke");
+            }, 1000);
+            
+        }, numPoints * 150 + 12000); 
+    }
+
+    init();
+
+    // 視窗大小改變時重新整理（可選）
+    window.onresize = () => location.reload();
+</script>
+</body>
+</html>
