@@ -2,13 +2,14 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>送給妳的愛心</title>
     <style>
         body {
             margin: 0;
             overflow: hidden;
             background-color: #f0f2f5;
-            font-family: "Microsoft JhengHei", sans-serif;
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
         }
         canvas {
             display: block;
@@ -29,7 +30,7 @@
             opacity: 0;
             transform: scale(0.5);
             transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            pointer-events: none; /* 裝飾用，不影響點擊 */
+            pointer-events: none;
         }
         .tip-window.show {
             opacity: 1;
@@ -59,11 +60,12 @@
         const screenH = window.innerHeight;
         const centerX = screenW / 2;
         const centerY = screenH / 2;
-        const scale = Math.min(screenW / 40, screenH / 40);
+        
+        // 稍微縮小比例，確保在手機小螢幕上不會超出邊界
+        const scale = Math.min(screenW / 45, screenH / 50);
 
         for (let i = 0; i < numPoints; i++) {
             let t = (i / numPoints) * 2 * Math.PI;
-            // 愛心數學公式
             let x = 16 * Math.pow(Math.sin(t), 3);
             let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
             
@@ -79,7 +81,6 @@
         const div = document.createElement('div');
         div.className = 'tip-window';
         
-        // 隨機粉嫩色系
         const r = Math.floor(Math.random() * 55) + 200;
         const g = Math.floor(Math.random() * 55) + 200;
         const b = Math.floor(Math.random() * 55) + 200;
@@ -91,21 +92,19 @@
         
         container.appendChild(div);
 
-        // 依序顯示動畫
         setTimeout(() => {
             div.classList.add('show');
-        }, index * 150);
+        }, index * 100); // 稍微加快一點顯示速度
     }
 
     async function init() {
+        container.innerHTML = ''; // 清空容器
         const points = generateHeartPoints();
         
-        // 1. 依序生成並顯示
         points.forEach((p, i) => {
             createTip(p.x, p.y, i);
         });
 
-        // 2. 停留 12 秒後全部消失 (如同原程式的 should_close)
         setTimeout(() => {
             const windows = document.querySelectorAll('.tip-window');
             windows.forEach(win => {
@@ -113,18 +112,24 @@
                 win.style.transform = 'scale(0) rotate(20deg)';
             });
             
-            // 消失後顯示一個最終驚喜
             setTimeout(() => {
                 alert("所有的叮嚀都藏在心裡囉！❤️ By Poke");
             }, 1000);
             
-        }, numPoints * 150 + 12000); 
+        }, numPoints * 100 + 1000); 
     }
 
     init();
 
-    // 視窗大小改變時重新整理（可選）
-    window.onresize = () => location.reload();
+    // 【核心修正點】
+    // 記錄初始寬度，只有當寬度改變（如手機轉向）時才重新整理
+    let lastWidth = window.innerWidth;
+    window.onresize = () => {
+        if (window.innerWidth !== lastWidth) {
+            location.reload();
+            lastWidth = window.innerWidth;
+        }
+    };
 </script>
 </body>
 </html>
